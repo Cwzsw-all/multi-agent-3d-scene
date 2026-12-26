@@ -17,7 +17,7 @@
 - **reviewer**：第 1 轮判 `needs_fix`，发现阴影相机缺少 `updateProjectionMatrix()`、指针锁定 Promise 拒绝未捕获等问题。
 - **coder_a_round2**：修复 2 条重要问题 + 6 条建议，代码收敛到 494 行。
 - **reviewer 复审**：`pass`。
-- **debao**：真实浏览器验收（本地 HTTP 服务、HTTP 状态、控制台错误、22 张截图、帧率、移动/跳跃/碰撞/贴地/重载）。
+- **debao**：真实浏览器验收（本地 HTTP 服务、HTTP 状态、控制台错误、22 张过程截图、帧率、移动/跳跃/碰撞/贴地/重载；仓库保留 2 张关键截图）。
 - **await_confirm**：人工确认后交付。
 
 ## 运行
@@ -53,7 +53,7 @@ http://127.0.0.1:8100/agents/coder_a/index.html
 | 页面 | 正常渲染，不白屏 |
 | 资源 | `index.html` 与 `three.module.js` 均 HTTP 200，无外部 CDN |
 | 异常 | 未捕获异常 0，`console.error` 0 |
-| 截图 | 22 张，见 `verify/screenshots/` 与 `verify/report.md` |
+| 截图 | 验收过程共 22 张，仓库保留 2 张关键截图，见 `verify/screenshots/` 与 `verify/report.md` |
 | 帧率 | 约 75 FPS（HUD 读数 55~76 FPS） |
 | 移动 | W/方向键约 6.0 m/s，Shift 约 11.1 m/s |
 | 跳跃 | 约 +0.93 m，长按不会连跳 |
