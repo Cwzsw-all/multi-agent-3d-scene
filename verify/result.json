@@ -1,0 +1,111 @@
+{
+  "role": "debao",
+  "status": "done",
+  "summary": "本地 127.0.0.1:8099 实跑通过：index.html 与 shared/vendor/three.module.js 均 200、页面正常渲染无白屏、未捕获异常 0 / console.error 0、75 FPS、贴地误差 ≤1.5cm、跳跃 +0.93m、走 6.0m/s 跑 11.1m/s、AABB 碰撞在 x=-7.6 生效、长按空格不连跳、两次刷新截图 MD5 相同；仅余 4 项画面/文档级 minor 与 1 项未验证的兜底错误框路径。",
+  "url": "http://127.0.0.1:8099/agents/coder_a/index.html",
+  "httpStatus": 200,
+  "artifact": {
+    "path": "agents/coder_a/index.html",
+    "lines": 494,
+    "bytes": 18752,
+    "md5": "5503B0BDDDCC298277FB060013A0E5B3",
+    "unmodified_during_verify": true
+  },
+  "environment": {
+    "os": "Windows",
+    "shell": "PowerShell 7.6.4",
+    "server": "python -m http.server 8099 --bind 127.0.0.1 (cwd = task root, 仅回环)",
+    "browser": "Microsoft Edge 159.0.4402.55 (CDP 9222 + 临时 profile)",
+    "automation": "CDP via Node v22.23.2 WebSocket",
+    "viewport_css": "1417x811",
+    "device_pixel_ratio": 1.8,
+    "screenshot_pixels": "2551x1460",
+    "gpu": "ANGLE (AMD, AMD Radeon 780M, D3D11)"
+  },
+  "httpChecks": [
+    { "path": "/agents/coder_a/index.html", "status": 200, "bytes": 18752, "note": "两次独立冷加载均 200" },
+    { "path": "/shared/vendor/three.module.js", "status": 200, "bytes": 1272972, "note": "mime application/javascript，两次冷加载均 200，无外部 CDN 请求" },
+    { "path": "/agents/coder_a/notes.md", "status": 200, "bytes": 4262 },
+    { "path": "/favicon.ico", "status": 404, "note": "浏览器自动请求，页面未声明图标，非代码缺陷" }
+  ],
+  "consoleErrors": [],
+  "consoleNotes": [
+    "Runtime.exceptionThrown 计数 = 0（8 轮独立采集，含 Esc 后立即重进的定向测试）",
+    "Runtime.consoleAPICalled(type=error) 计数 = 0",
+    "Network.loadingFailed 计数 = 0",
+    "唯一 error 级日志为 favicon.ico 404（属于 Log 域条目，非页面脚本错误）",
+    "window.__ok === true，#err 提示框 display 始终为 none"
+  ],
+  "checks": [
+    { "item": "页面不白屏、有可见内容", "result": "pass", "evidence": "22 张截图均有完整场景；两次冷加载后 window.__ok === true 且 HUD 显示“位置 0.0, 12.0”" },
+    { "item": "无未捕获 JS 错误", "result": "pass", "evidence": "8 轮 CDP 采集 exceptions=0、console.error=0、loadingFailed=0" },
+    { "item": "Three.js 用本地文件、不依赖 CDN", "result": "pass", "evidence": "importmap → ../../shared/vendor/three.module.js 返回 200（1,272,972 B）；网络记录中无任何外部域名请求" },
+    { "item": "程序化起伏地形", "result": "pass", "evidence": "断点采样：地面高度 (0,12)=2.837 m、( -12.06,12)=0.974 m；截图中可见起伏坡面与土路色块" },
+    { "item": "至少 8 栋建筑", "result": "pass", "evidence": "LAYOUT 共 9 条；shot-07/12/13 同屏可见 5 栋以上（锥形屋顶 + 门窗）" },
+    { "item": "树木 / 岩石", "result": "pass", "evidence": "固定种子复算得 40 棵树、24 块岩石；shot-07 成片针叶树与地面石块" },
+    { "item": "天空 / 光照 / 雾 / 阴影", "result": "pass", "evidence": "渐变天空球；远景被雾泛白（Fog 60–190）；建筑、树、岩石在地面均有清晰投影（shot-07/12/13）；屋檐在墙面投下阴影（放大 shot-12 可见）" },
+    { "item": "鼠标看方向", "result": "pass", "evidence": "指针锁定时派发 12 次 mouseMoved(+30px)，画面由正对 -Z 转到另一片建筑、位置读数不变（shot-12→shot-13）" },
+    { "item": "WASD 移动", "result": "pass", "evidence": "按住 W 1500 ms：z 12.0→3.0，9.0 m = 6.0 m/s（SPEED_WALK=6）" },
+    { "item": "方向键移动", "result": "pass", "evidence": "按住 ↑ 1500 ms：z 12.0→3.0，9.0 m，与 W 一致" },
+    { "item": "Shift 加速", "result": "pass", "evidence": "W+Shift 1500 ms：z 12.0→-4.7，16.7 m = 11.1 m/s ≈ SPEED_RUN=11，为走速 1.86 倍" },
+    { "item": "空格跳跃", "result": "pass", "evidence": "跳跃 170 ms 时 player.y - 地面 = +0.9317 m、onGround=false、vy=+3.11；落地后 -0.4 cm、onGround=true" },
+    { "item": "R 重置", "result": "pass", "evidence": "3 次重置均精确回到 HUD “位置 0.0, 12.0”" },
+    { "item": "贴地（不悬空 / 不穿地）", "result": "pass", "evidence": "断点直读 player.y 与 terrainHeight(x,z)+EYE：差 -1.4 cm / -0.4 cm / -0.4 cm，约等于单帧重力位移（采样点在钳位前），即每帧被钳回地面" },
+    { "item": "建筑 AABB 防穿墙", "result": "pass", "evidence": "向左平移时 x 停在 -7.6，与建筑[-12,8]东墙 -8 + 玩家半径 0.35 = -7.65 吻合；shot-11 位于 (-15.1,12.0)，z=12 在建筑 z1=11 之外 1 m，属贴墙看墙而非穿模" },
+    { "item": "空格不连跳", "result": "pass", "evidence": "按住空格 1.7 s（含 autoRepeat 事件）后 onGround=true、离地 -0.5 cm；同时段连续截图落地后两帧 MD5 完全相同（shot-15-hold-04/05）" },
+    { "item": "Esc 后立即重进无未捕获错误", "result": "pass", "evidence": "Esc 后 pointerLockElement=null、遮罩类名由 hide 恢复空；100 ms 内点击画布锁定被浏览器冷却拒绝，但 exceptions=0、console.error=0、#err 仍 display:none" },
+    { "item": "固定种子：每次刷新场景一致", "result": "pass", "evidence": "两次独立 Page.reload 后截图 MD5 相同 374f8ad2969a560c3a13fe57992bd123（428,201 B），对应 shot-17-reload1/2" },
+    { "item": "帧率", "result": "pass", "evidence": "页面内 rAF 计数 151 帧 / 2012 ms = 75.0 FPS（1417×811，dpr 1.8）；HUD 读数区间 55–76 FPS，最低值出现在面向建筑群与树丛时" },
+    { "item": "代码 ≤ 500 行", "result": "pass", "evidence": "494 行 / 18,752 字节（Get-Content 行数 + 文件长度），无需在 notes.md 说明超限" },
+    { "item": "树与岩石不压土路", "result": "pass", "evidence": "同种子同调用顺序复算（先消耗地形 16,641 次 rnd，再重放布局循环）：树到土路最小 11.82 m（阈值 4）、岩石 6.87 m（阈值 3.5）、树到建筑最小退让 3.45 m（阈值 2.5），越界均为 0；并投影回出生点视角与 shot-12 目视比对吻合。注：属复算+目视，非运行时直读实例矩阵" },
+    { "item": "各角色 result.json 完整", "result": "pass", "evidence": "planner / coder_a / reviewer 的 result.json 均在且结构完整；本轮补齐 debao 的 verify/result.json" },
+    { "item": "兜底错误框路径（错误信息保留、可点击关闭）", "result": "unverified", "evidence": "需人为制造初始化失败才能触发；debao 不改代码、不注入破坏性脚本，故未验证，不宣称通过" },
+    { "item": "窗口 resize 跟随", "result": "unverified", "evidence": "仅有代码复核（resize 监听内 updateProjectionMatrix + setSize），本轮未实跑窗口缩放" }
+  ],
+  "screenshots": [
+    "verify/shot-01-spawn.png",
+    "verify/shot-02-near-building.png",
+    "verify/shot-03-before-jump.png",
+    "verify/shot-04-mid-jump.png",
+    "verify/shot-06-final.png",
+    "verify/shot-07-scene-clear.png",
+    "verify/shot-08-ground.png",
+    "verify/shot-09-airborne.png",
+    "verify/shot-10-landed.png",
+    "verify/shot-11-path-view.png",
+    "verify/shot-12-path-corridor.png",
+    "verify/shot-13-after-mouse-look.png",
+    "verify/shot-14-after-esc-reclick.png",
+    "verify/shot-15-hold-00.png",
+    "verify/shot-15-hold-01.png",
+    "verify/shot-15-hold-02.png",
+    "verify/shot-15-hold-03.png",
+    "verify/shot-15-hold-04.png",
+    "verify/shot-15-hold-05.png",
+    "verify/shot-16-after-hold.png",
+    "verify/shot-17-reload1.png",
+    "verify/shot-17-reload2.png"
+  ],
+  "risks": [
+    "R1 minor：favicon.ico 404 会在控制台留一条 error 级日志（浏览器自动请求，页面未声明图标），不影响功能",
+    "R2 minor（画面）：屋檐阴影边缘锯齿，650 px 宽一行内亮度跳变(>18) 7–13 次、亮度区间 10–161，源于 2048 阴影贴图铺满 ±70 m 的量化误差",
+    "R3 minor（画面）：半球光 0.55 偏弱，背光墙面接近黑灰，明暗对比偏硬（风格取向）",
+    "R4 minor（文档）：agents/coder_a/notes.md 仍写 463 行 / 16,769 字节，实际 494 行 / 18,752 字节（round2 无写权限，fix_round2.md 已记录）",
+    "R5 unverified：兜底错误框（3 秒定时器覆盖具体错误文案、catch 分支错误框未绑点击关闭）需制造初始化失败才能触发，本轮未验证",
+    "R6 方法局限：交互均由 CDP 合成事件驱动（键盘 keydown/keyup、autoRepeat、mouseMoved、pointerLock 需窗口聚焦），与真人操作存在差异",
+    "R7 范围局限：仅 Edge 159 + AMD Radeon 780M + 1417×811 一种组合；未测其他浏览器/GPU/移动端，resize 未实跑",
+    "R8 时长局限：连续运行约 3–4 分钟未劣化，未做 >10 分钟压测",
+    "R9 结论边界：树/岩与土路的距离来自同种子复算而非运行时直读"
+  ],
+  "questions": [
+    "是否接受 R1–R4 作为交付时保留的 minor 项（不做第 3 轮返工）？",
+    "R5 的兜底错误框路径是否需要在下一版由 coder 增加自测钩子（如 URL 参数强制抛错）后再验一次？",
+    "确认后将 agents/coder_a/index.html 与 shared/vendor/three.module.js 复制到 deliverables/ 的操作由谁执行（debao 本轮未写 deliverables/）？"
+  ],
+  "serverShutdown": {
+    "portsClosed": [8099, 9222],
+    "verified": "Get-NetTCPConnection -State Listen 对 8099/9222 均为 False；Invoke-WebRequest http://127.0.0.1:8099/ 连接被拒",
+    "note": "验证中途宿主清理过后台进程，服务以 PID 30920/43548/38048 重启并重跑受影响采集，最终全部关闭，无驻留进程"
+  },
+  "next": "await_confirm"
+}

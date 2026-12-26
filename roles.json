@@ -1,0 +1,74 @@
+﻿{
+    "taskId":  "pilot-001",
+    "roles":  [
+                  {
+                      "id":  "planner",
+                      "name":  "规划代理",
+                      "prompt":  "prompts/planner.md",
+                      "writeDirs":  [
+                                        "agents/planner"
+                                    ],
+                      "outputs":  [
+                                      "agents/planner/plan.md",
+                                      "agents/planner/result.json"
+                                  ],
+                      "next":  "await_confirm"
+                  },
+                  {
+                      "id":  "coder_a",
+                      "name":  "实现代理",
+                      "prompt":  "prompts/coder_a.md",
+                      "writeDirs":  [
+                                        "agents/coder_a"
+                                    ],
+                      "outputs":  [
+                                      "agents/coder_a/index.html",
+                                      "agents/coder_a/notes.md",
+                                      "agents/coder_a/result.json"
+                                  ],
+                      "next":  "reviewer"
+                  },
+                  {
+                      "id":  "reviewer",
+                      "name":  "测试/找茬代理",
+                      "prompt":  "prompts/reviewer.md",
+                      "writeDirs":  [
+                                        "agents/reviewer"
+                                    ],
+                      "outputs":  [
+                                      "agents/reviewer/review.md",
+                                      "agents/reviewer/result.json"
+                                  ],
+                      "next":  "debao",
+                      "nextOnNeedsFix":  "coder_a_round2"
+                  },
+                  {
+                      "id":  "coder_a_round2",
+                      "name":  "返工代理",
+                      "prompt":  "prompts/coder_a_round2.md",
+                      "writeDirs":  [
+                                        "agents/coder_a"
+                                    ],
+                      "outputs":  [
+                                      "agents/coder_a/index.html",
+                                      "agents/coder_a/fix_round2.md",
+                                      "agents/coder_a/result.json"
+                                  ],
+                      "next":  "reviewer",
+                      "maxRounds":  2
+                  },
+                  {
+                      "id":  "debao",
+                      "name":  "本地验证角色",
+                      "prompt":  "prompts/debao.md",
+                      "writeDirs":  [
+                                        "verify"
+                                    ],
+                      "outputs":  [
+                                      "verify/report.md",
+                                      "verify/result.json"
+                                  ],
+                      "next":  "await_confirm"
+                  }
+              ]
+}
